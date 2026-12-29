@@ -30,3 +30,6 @@ application-local.properties
 
 # Local Spring configuration
 src/main/resources/application-local.properties
+
+# Local Spring configuration
+src/main/resources/application-local.properties
