@@ -1,3 +1,4 @@
+```gitignore
 # Maven / Java
 target/
 *.class
@@ -23,13 +24,6 @@ Thumbs.db
 !.env.example
 application-local.override.properties
 
-
-# Local Spring configuration
-application-local.properties
-
-
 # Local Spring configuration
 src/main/resources/application-local.properties
-
-# Local Spring configuration
-src/main/resources/application-local.properties
+```
