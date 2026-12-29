@@ -184,6 +184,34 @@ HTTP Status: `201 Created`
 
 
 
+## Checkout Session Creation Flow
+
+The application follows a layered service architecture to create Stripe Checkout Sessions.
+
+1. **Controller Layer:** `CheckoutSessionController` receives the checkout session request through `POST /v1/checkout/sessions`.
+2. **Service Layer:** `CheckoutSessionServiceImpl` coordinates the checkout session creation process.
+3. **Request Preparation:** `CheckoutSessionHelper.prepareHttpRequest()` prepares the HTTP request using the incoming checkout details.
+4. **Stripe Communication:** `StripeClient.makeHttpCall()` sends the HTTP request to Stripe and receives the response.
+5. **Response Processing:** `CheckoutSessionHelper.processHttpResponse()` processes the Stripe response and converts it into a `StripeCheckoutSession` object.
+6. **Response Mapping:** The service maps Stripe's session ID to `providerReference` and the checkout URL to `hostedPageUrl`.
+7. **API Response:** The controller returns the resulting `CheckoutSessionRes` with HTTP status `201 Created`.
+
+### Service Responsibilities
+
+- Coordinate the checkout session creation workflow.
+- Delegate HTTP request preparation to the helper class.
+- Communicate with Stripe through the client component.
+- Process and map Stripe's response.
+- Log important execution details.
+
+### Response Mapping
+
+| Stripe Response | Application Response |
+|---|---|
+| `id` | `providerReference` |
+| `url` | `hostedPageUrl` |
+
+
 
 ## Author
 
