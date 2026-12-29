@@ -1,34 +1,61 @@
 # Stripe Provider Service
 
-A Spring Boot microservice responsible for integrating with Stripe to create and manage hosted checkout sessions as part of a microservices-based payment processing system.
+A Spring Boot microservice that integrates with the **Stripe API** to create hosted checkout sessions. It acts as the payment provider integration layer between the Payment Validation Service and Stripe.
 
 ## Overview
 
-The Stripe Provider Service acts as an integration layer between the Payment Validation Service and the Stripe payment gateway.
+The Stripe Provider Service receives checkout requests from the Payment Validation Service, converts them into Stripe-compatible API requests, communicates with Stripe, and returns the hosted checkout session details.
 
-It receives checkout session requests, communicates with Stripe APIs, processes provider responses, and returns checkout session details to the calling microservice.
-
-This approach separates payment gateway integration from the core payment validation logic.
+The service is designed using a layered architecture to separate controller, business logic, request preparation, and external API communication.
 
 ## Tech Stack
 
 - **Language:** Java
 - **Framework:** Spring Boot
-- **Payment Gateway:** Stripe
+- **Payment Gateway:** Stripe API
 - **Build Tool:** Maven
-- **API:** REST APIs
-- **HTTP Communication:** Spring RestClient
+- **HTTP Client:** Spring RestClient
+- **API Style:** REST
 - **Version Control:** Git and GitHub
 
 ## Key Features
 
-- Stripe payment gateway integration.
-- Hosted checkout session creation.
-- REST API-based communication.
-- Request and response handling.
-- Payment provider error handling.
+- Integration with Stripe Checkout Sessions API.
+- Creation of hosted checkout sessions.
+- Conversion of application requests into Stripe-compatible form data.
+- HTTP communication using Spring RestClient.
+- Stripe API response processing.
+- Handling of Stripe API errors and communication failures.
 - Externalized configuration using environment variables.
-- Maven-based build and dependency management.
+- Layered application architecture.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Payment Validation Service]
+    B[Stripe Provider Service]
+    C[Checkout Session Controller]
+    D[Checkout Session Service]
+    E[Checkout Session Helper]
+    F[Stripe Client]
+    G[HTTP Service Engine]
+    H[Stripe API]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> G
+    G --> F
+    F --> E
+    E --> D
+    D --> C
+    C --> A
+```
 
 ## Project Structure
 
@@ -37,321 +64,218 @@ stripe-provider-service/
 ├── src/
 │   ├── main/
 │   │   ├── java/
+│   │   │   └── com/hulkhiretech/payments/
+│   │   │       ├── controller/
+│   │   │       ├── service/
+│   │   │       ├── helper/
+│   │   │       ├── client/
+│   │   │       ├── engine/
+│   │   │       ├── pojo/
+│   │   │       └── exception/
 │   │   └── resources/
+│   │       └── application.properties
 │   └── test/
 ├── .gitignore
+├── pom.xml
 ├── mvnw
 ├── mvnw.cmd
-├── pom.xml
 └── README.md
 ```
 
-## Prerequisites
-
-- Java Development Kit (JDK)
-- Maven (optional, Maven Wrapper is included)
-- Stripe account and API credentials for local integration
-- IDE such as IntelliJ IDEA or VS Code
+*Note: Package names and folders above illustrate the application's logical organization.*
 
 ## Getting Started
 
-### 1. Clone the repository
+### Prerequisites
+
+- Java JDK 17 or compatible version configured for the project.
+- Git.
+- Stripe account with test API credentials.
+- IDE such as IntelliJ IDEA or VS Code.
+
+Maven does not need to be installed separately because the project includes the Maven Wrapper.
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/KalpakRamidwar/stripe-provider-service.git
 ```
 
-### 2. Navigate to the project directory
+### 2. Navigate to the Project
 
 ```bash
 cd stripe-provider-service
 ```
 
-### 3. Configure environment variables
+### 3. Configure Environment Variables
 
-Configure the required application settings and Stripe credentials using environment variables.
+The application uses environment variables to load sensitive configuration.
 
-Never commit real Stripe secret keys, API credentials, or other sensitive information to GitHub.
+Configure your Stripe test secret key before starting the application.
 
-### 4. Build and test
+**Windows PowerShell:**
 
-Windows PowerShell:
+```powershell
+$env:STRIPE_API_KEY="your_stripe_test_secret_key"
+```
+
+Do not commit actual API keys or other credentials to GitHub.
+
+The local Spring configuration file is excluded from version control.
+
+### 4. Build and Test
 
 ```powershell
 .\mvnw.cmd clean test
 ```
 
-macOS/Linux:
-
-```bash
-./mvnw clean test
-```
-
-### 5. Run the application
-
-Windows PowerShell:
+### 5. Run the Application
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-macOS/Linux:
+The application runs on:
 
-```bash
-./mvnw spring-boot:run
+```text
+http://localhost:8083
 ```
 
 ## Configuration
 
-The application runs on port `8083` and integrates with the Stripe Checkout Sessions API.
+The main application configuration includes:
 
-Configure the following properties in `application.properties`:
+| Property | Value |
+|---|---|
+| Application Name | stripe-provider-service |
+| Server Port | 8083 |
+| Stripe API URL | https://api.stripe.com/v1/checkout/sessions |
+| Stripe API Key | Loaded through environment variables |
+
+The Stripe API key is configured using:
 
 ```properties
-server.port=8083
-
-stripe.api.url=https://api.stripe.com/v1/checkout/sessions
-
 stripe.api.key=${STRIPE_API_KEY}
 ```
 
-### Environment Variable
-
-Set the Stripe secret API key using the environment variable:
-
-```text
-STRIPE_API_KEY=your_stripe_secret_key
-```
-
-On Windows PowerShell, you can set it for the current terminal session:
-
-```powershell
-$env:STRIPE_API_KEY="your_stripe_secret_key"
-```
-
-**Security:** Never commit actual Stripe API keys to GitHub. Use environment variables or a secure secrets manager.
-
-## Future Improvements
-
-- Add comprehensive integration tests.
-- Improve API documentation.
-- Add centralized logging and monitoring.
-- Improve payment error handling and observability.
-
-
-
+The local configuration is maintained separately and should not be committed to the repository.
 
 ## API Documentation
 
-### Create Stripe Checkout Session
+### Create Checkout Session
 
-Creates a hosted checkout session through the Stripe payment gateway.
+**Endpoint**
 
-**Endpoint:** `POST /v1/checkout/sessions`
+```http
+POST /v1/checkout/sessions
+```
 
-**Base URL:** `http://localhost:8083`
+**Base URL**
 
-**Request Headers:**
+```text
+http://localhost:8083
+```
+
+**Request Headers**
 
 ```http
 Content-Type: application/json
 ```
 
-**Sample Request Body:**
+**Request Body**
 
 ```json
 {
-  "cancelUrl": "https://example.com/payment/cancel",
-  "successUrl": "https://example.com/payment/success",
+  "cancelUrl": "http://localhost:3000/cancel",
+  "successUrl": "http://localhost:3000/success",
   "lineItems": [
     {
-      "quantity": 2,
-      "currency": "USD",
+      "quantity": 1,
+      "currency": "usd",
       "productName": "Sample Product",
-      "unitAmount": 500
+      "unitAmount": 2000
     }
   ]
 }
 ```
 
-**Request Fields:**
+`unitAmount` is specified in the currency's smallest unit. For example, 2000 represents USD 20.00.
 
-| Field | Description |
-|---|---|
-| `cancelUrl` | URL to redirect the customer if checkout is cancelled |
-| `successUrl` | URL to redirect the customer after successful checkout |
-| `lineItems` | List of products included in checkout |
-| `quantity` | Number of product units |
-| `currency` | Three-letter currency code, such as USD |
-| `productName` | Name of the product |
-| `unitAmount` | Amount per product unit |
+**Example cURL Request**
 
-**Success Response:**
+```bash
+curl -X POST http://localhost:8083/v1/checkout/sessions \
+-H "Content-Type: application/json" \
+-d '{
+  "cancelUrl": "http://localhost:3000/cancel",
+  "successUrl": "http://localhost:3000/success",
+  "lineItems": [
+    {
+      "quantity": 1,
+      "currency": "usd",
+      "productName": "Sample Product",
+      "unitAmount": 2000
+    }
+  ]
+}'
+```
+
+**Successful Response**
 
 HTTP Status: `201 Created`
 
 ```json
 {
-  "providerReference": "cs_test_123456",
+  "providerReference": "cs_test_example123",
   "hostedPageUrl": "https://checkout.stripe.com/c/pay/example"
 }
 ```
 
-**Response Fields:**
-
-| Field | Description |
-|---|---|
-| `providerReference` | Checkout session reference returned by the provider |
-| `hostedPageUrl` | Hosted checkout page URL |
-
-*Note: The request and response values above are illustrative examples. Actual values depend on the Stripe integration and application configuration.*
-
-
+The response values above are illustrative. Actual values are returned by Stripe.
 
 ## Checkout Session Creation Flow
 
-The application follows a layered service architecture to create Stripe Checkout Sessions.
+1. The Payment Validation Service sends a checkout request.
+2. The Checkout Session Controller receives the request.
+3. The Checkout Session Service handles the business logic.
+4. The Checkout Session Helper prepares Stripe-compatible form data.
+5. The Stripe Client adds authentication and delegates the HTTP request.
+6. The HTTP Service Engine communicates with the Stripe API.
+7. The Helper processes the Stripe response.
+8. The Service maps the Stripe session ID and checkout URL into the application response.
+9. The Controller returns HTTP 201 with the checkout session details.
 
-1. **Controller Layer:** `CheckoutSessionController` receives the checkout session request through `POST /v1/checkout/sessions`.
-2. **Service Layer:** `CheckoutSessionServiceImpl` coordinates the checkout session creation process.
-3. **Request Preparation:** `CheckoutSessionHelper.prepareHttpRequest()` prepares the HTTP request using the incoming checkout details.
-4. **Stripe Communication:** `StripeClient.makeHttpCall()` sends the HTTP request to Stripe and receives the response.
-5. **Response Processing:** `CheckoutSessionHelper.processHttpResponse()` processes the Stripe response and converts it into a `StripeCheckoutSession` object.
-6. **Response Mapping:** The service maps Stripe's session ID to `providerReference` and the checkout URL to `hostedPageUrl`.
-7. **API Response:** The controller returns the resulting `CheckoutSessionRes` with HTTP status `201 Created`.
-
-### Service Responsibilities
-
-- Coordinate the checkout session creation workflow.
-- Delegate HTTP request preparation to the helper class.
-- Communicate with Stripe through the client component.
-- Process and map Stripe's response.
-- Log important execution details.
-
-### Response Mapping
-
-| Stripe Response | Application Response |
-|---|---|
-| `id` | `providerReference` |
-| `url` | `hostedPageUrl` |
-
-
-
-
-## Stripe API Request Preparation and Response Handling
-
-The `CheckoutSessionHelper` class is responsible for preparing Stripe Checkout Session requests and processing Stripe API responses.
-
-### 1. Request Preparation
-
-The application builds an HTTP POST request using the Stripe API URL configured in `application.properties`.
-
-- Uses `application/x-www-form-urlencoded` content type.
-- Sets checkout mode to `payment`.
-- Adds success and cancellation URLs.
-- Converts each line item into Stripe-compatible indexed form parameters.
-- Creates an `HttpRequest` object containing the method, URL, headers, and request body.
-
-### 2. Stripe API Communication
-
-The prepared request is passed to `StripeClient`, which communicates with the Stripe API and returns the HTTP response.
-
-### 3. Successful Response Handling
-
-For successful 2xx responses:
-
-- Converts the JSON response into a `StripeCheckoutSession` object.
-- Extracts the Stripe Checkout Session ID and hosted checkout URL.
-- Checks that both required fields are present.
-- Throws an application exception if the response is invalid.
-
-### 4. Error Response Handling
-
-For 4xx and 5xx responses:
-
-- Converts Stripe's error JSON into a `StripeErrorResponse` object.
-- Extracts error type, message, parameter, and error code.
-- Formats the available error details.
-- Throws a `StripeProviderException` with the appropriate HTTP status.
-
-### 5. Error Handling for Unexpected Responses
-
-Unexpected response statuses and invalid successful responses are handled using `INVALID_CHECKOUT_SESSION_RESPONSE` with HTTP 502 Bad Gateway.
-
-### Key Components
+## Main Component Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| `CheckoutSessionHelper` | Prepares requests and processes responses |
-| `StripeClient` | Communicates with Stripe |
-| `JsonUtil` | Converts JSON into Java objects |
-| `StripeCheckoutSession` | Represents Stripe's checkout response |
-| `StripeErrorResponse` | Represents Stripe's error response |
-| `StripeProviderException` | Handles application-specific errors |
+| CheckoutSessionController | Exposes the checkout session REST endpoint. |
+| CheckoutSessionService | Coordinates checkout session creation. |
+| CheckoutSessionHelper | Prepares Stripe requests and processes responses. |
+| StripeClient | Handles Stripe API authentication and delegates requests. |
+| HttpServiceEngine | Performs HTTP communication using Spring RestClient. |
+| POJO Classes | Represent request, response, and Stripe data objects. |
 
+## Error Handling
 
+The service handles different types of failures:
 
+- **Stripe API errors:** Processes Stripe error responses and extracts relevant error information.
+- **HTTP 503 / 504:** Handles service-unavailable and gateway-timeout responses.
+- **Unexpected communication failures:** Converts unexpected HTTP communication errors into application-level exceptions.
+- **Invalid Stripe responses:** Checks required checkout session information, such as the session ID and hosted checkout URL.
 
-## Stripe Client and Authentication
+## Future Improvements
 
-The `StripeClient` class is responsible for authenticating requests and delegating HTTP communication to `HttpServiceEngine`.
-
-### Responsibilities
-
-1. **API Key Configuration:** Loads the Stripe secret API key from application properties.
-2. **Header Configuration:** Ensures that HTTP headers are initialized.
-3. **Basic Authentication:** Configures Stripe authentication using HTTP Basic Authentication, with the secret API key as the username and an empty password.
-4. **HTTP Execution:** Delegates the prepared request to `HttpServiceEngine`.
-5. **Response Handling:** Returns Stripe's HTTP response to the service layer.
-
-### Authentication
-
-The application uses Stripe's Basic Authentication mechanism.
-
-- Username: Stripe secret API key.
-- Password: Empty string.
-
-**Security:** Stripe API keys should be stored in environment variables or a secure secrets manager and must never be committed to version control.
-
-
-
-
-## HTTP Service Engine
-
-The `HttpServiceEngine` component is responsible for executing HTTP requests using Spring's `RestClient`.
-
-### Responsibilities
-
-1. **HTTP Request Execution:** Executes requests using the configured HTTP method and URL.
-2. **Header Configuration:** Adds request headers, including Stripe authentication and content type.
-3. **Request Body:** Passes the form-encoded checkout request body.
-4. **Response Handling:** Converts successful responses into `ResponseEntity<String>`.
-5. **HTTP Error Handling:** Handles client-side (4xx) and server-side (5xx) HTTP exceptions.
-6. **Special Error Handling:** Converts HTTP 503 Service Unavailable and 504 Gateway Timeout into application-specific exceptions.
-7. **Unexpected Exceptions:** Converts unexpected communication errors into `HTTP_SERVICE_ERROR` with HTTP 500.
-
-### HTTP Error Handling
-
-| HTTP Status | Application Behaviour |
-|---|---|
-| 2xx | Returns successful response |
-| 4xx | Returns error response for helper processing |
-| 5xx (except 503/504) | Returns error response for helper processing |
-| 503 | Throws `HTTP_SERVICE_ERROR` |
-| 504 | Throws `HTTP_SERVICE_ERROR` |
-| Unexpected exception | Throws `HTTP_SERVICE_ERROR` with HTTP 500 |
-
-### Technology
-
-- Spring RestClient
-- Spring HTTP
-- ResponseEntity
-- Custom StripeProviderException |
-
-
+- Add automated integration tests with mocked Stripe responses.
+- Improve structured logging and monitoring.
+- Add API documentation using Swagger/OpenAPI.
+- Strengthen production security and configuration management.
+- Improve automated deployment using CI/CD.
 
 ## Author
 
 **Kalpak Ramidwar**
 
 - GitHub: [KalpakRamidwar](https://github.com/KalpakRamidwar)
+- Project Repository: [Stripe Provider Service](https://github.com/KalpakRamidwar/stripe-provider-service)
