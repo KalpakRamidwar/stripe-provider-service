@@ -114,6 +114,77 @@ Make sure the required configuration and environment variables are available bef
 - Add centralized logging and monitoring.
 - Improve payment error handling and observability.
 
+
+
+
+## API Documentation
+
+### Create Stripe Checkout Session
+
+Creates a hosted checkout session through the Stripe payment gateway.
+
+**Endpoint:** `POST /v1/checkout/sessions`
+
+**Base URL:** `http://localhost:8083`
+
+**Request Headers:**
+
+```http
+Content-Type: application/json
+```
+
+**Sample Request Body:**
+
+```json
+{
+  "cancelUrl": "https://example.com/payment/cancel",
+  "successUrl": "https://example.com/payment/success",
+  "lineItems": [
+    {
+      "quantity": 2,
+      "currency": "USD",
+      "productName": "Sample Product",
+      "unitAmount": 500
+    }
+  ]
+}
+```
+
+**Request Fields:**
+
+| Field | Description |
+|---|---|
+| `cancelUrl` | URL to redirect the customer if checkout is cancelled |
+| `successUrl` | URL to redirect the customer after successful checkout |
+| `lineItems` | List of products included in checkout |
+| `quantity` | Number of product units |
+| `currency` | Three-letter currency code, such as USD |
+| `productName` | Name of the product |
+| `unitAmount` | Amount per product unit |
+
+**Success Response:**
+
+HTTP Status: `201 Created`
+
+```json
+{
+  "providerReference": "cs_test_123456",
+  "hostedPageUrl": "https://checkout.stripe.com/c/pay/example"
+}
+```
+
+**Response Fields:**
+
+| Field | Description |
+|---|---|
+| `providerReference` | Checkout session reference returned by the provider |
+| `hostedPageUrl` | Hosted checkout page URL |
+
+*Note: The request and response values above are illustrative examples. Actual values depend on the Stripe integration and application configuration.*
+
+
+
+
 ## Author
 
 **Kalpak Ramidwar**
