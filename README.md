@@ -103,9 +103,33 @@ macOS/Linux:
 
 ## Configuration
 
-The application uses Spring Boot configuration files and environment-specific profiles.
+The application runs on port `8083` and integrates with the Stripe Checkout Sessions API.
 
-Make sure the required configuration and environment variables are available before starting the service.
+Configure the following properties in `application.properties`:
+
+```properties
+server.port=8083
+
+stripe.api.url=https://api.stripe.com/v1/checkout/sessions
+
+stripe.api.key=${STRIPE_API_KEY}
+```
+
+### Environment Variable
+
+Set the Stripe secret API key using the environment variable:
+
+```text
+STRIPE_API_KEY=your_stripe_secret_key
+```
+
+On Windows PowerShell, you can set it for the current terminal session:
+
+```powershell
+$env:STRIPE_API_KEY="your_stripe_secret_key"
+```
+
+**Security:** Never commit actual Stripe API keys to GitHub. Use environment variables or a secure secrets manager.
 
 ## Future Improvements
 
@@ -265,6 +289,64 @@ Unexpected response statuses and invalid successful responses are handled using 
 | `StripeErrorResponse` | Represents Stripe's error response |
 | `StripeProviderException` | Handles application-specific errors |
 
+
+
+
+## Stripe Client and Authentication
+
+The `StripeClient` class is responsible for authenticating requests and delegating HTTP communication to `HttpServiceEngine`.
+
+### Responsibilities
+
+1. **API Key Configuration:** Loads the Stripe secret API key from application properties.
+2. **Header Configuration:** Ensures that HTTP headers are initialized.
+3. **Basic Authentication:** Configures Stripe authentication using HTTP Basic Authentication, with the secret API key as the username and an empty password.
+4. **HTTP Execution:** Delegates the prepared request to `HttpServiceEngine`.
+5. **Response Handling:** Returns Stripe's HTTP response to the service layer.
+
+### Authentication
+
+The application uses Stripe's Basic Authentication mechanism.
+
+- Username: Stripe secret API key.
+- Password: Empty string.
+
+**Security:** Stripe API keys should be stored in environment variables or a secure secrets manager and must never be committed to version control.
+
+
+
+
+## HTTP Service Engine
+
+The `HttpServiceEngine` component is responsible for executing HTTP requests using Spring's `RestClient`.
+
+### Responsibilities
+
+1. **HTTP Request Execution:** Executes requests using the configured HTTP method and URL.
+2. **Header Configuration:** Adds request headers, including Stripe authentication and content type.
+3. **Request Body:** Passes the form-encoded checkout request body.
+4. **Response Handling:** Converts successful responses into `ResponseEntity<String>`.
+5. **HTTP Error Handling:** Handles client-side (4xx) and server-side (5xx) HTTP exceptions.
+6. **Special Error Handling:** Converts HTTP 503 Service Unavailable and 504 Gateway Timeout into application-specific exceptions.
+7. **Unexpected Exceptions:** Converts unexpected communication errors into `HTTP_SERVICE_ERROR` with HTTP 500.
+
+### HTTP Error Handling
+
+| HTTP Status | Application Behaviour |
+|---|---|
+| 2xx | Returns successful response |
+| 4xx | Returns error response for helper processing |
+| 5xx (except 503/504) | Returns error response for helper processing |
+| 503 | Throws `HTTP_SERVICE_ERROR` |
+| 504 | Throws `HTTP_SERVICE_ERROR` |
+| Unexpected exception | Throws `HTTP_SERVICE_ERROR` with HTTP 500 |
+
+### Technology
+
+- Spring RestClient
+- Spring HTTP
+- ResponseEntity
+- Custom StripeProviderException |
 
 
 
