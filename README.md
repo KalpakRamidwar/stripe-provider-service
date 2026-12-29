@@ -213,6 +213,61 @@ The application follows a layered service architecture to create Stripe Checkout
 
 
 
+
+## Stripe API Request Preparation and Response Handling
+
+The `CheckoutSessionHelper` class is responsible for preparing Stripe Checkout Session requests and processing Stripe API responses.
+
+### 1. Request Preparation
+
+The application builds an HTTP POST request using the Stripe API URL configured in `application.properties`.
+
+- Uses `application/x-www-form-urlencoded` content type.
+- Sets checkout mode to `payment`.
+- Adds success and cancellation URLs.
+- Converts each line item into Stripe-compatible indexed form parameters.
+- Creates an `HttpRequest` object containing the method, URL, headers, and request body.
+
+### 2. Stripe API Communication
+
+The prepared request is passed to `StripeClient`, which communicates with the Stripe API and returns the HTTP response.
+
+### 3. Successful Response Handling
+
+For successful 2xx responses:
+
+- Converts the JSON response into a `StripeCheckoutSession` object.
+- Extracts the Stripe Checkout Session ID and hosted checkout URL.
+- Checks that both required fields are present.
+- Throws an application exception if the response is invalid.
+
+### 4. Error Response Handling
+
+For 4xx and 5xx responses:
+
+- Converts Stripe's error JSON into a `StripeErrorResponse` object.
+- Extracts error type, message, parameter, and error code.
+- Formats the available error details.
+- Throws a `StripeProviderException` with the appropriate HTTP status.
+
+### 5. Error Handling for Unexpected Responses
+
+Unexpected response statuses and invalid successful responses are handled using `INVALID_CHECKOUT_SESSION_RESPONSE` with HTTP 502 Bad Gateway.
+
+### Key Components
+
+| Component | Responsibility |
+|---|---|
+| `CheckoutSessionHelper` | Prepares requests and processes responses |
+| `StripeClient` | Communicates with Stripe |
+| `JsonUtil` | Converts JSON into Java objects |
+| `StripeCheckoutSession` | Represents Stripe's checkout response |
+| `StripeErrorResponse` | Represents Stripe's error response |
+| `StripeProviderException` | Handles application-specific errors |
+
+
+
+
 ## Author
 
 **Kalpak Ramidwar**
